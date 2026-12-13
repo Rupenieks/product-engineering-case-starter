@@ -791,23 +791,66 @@ button.caseRowMain:hover {
 }
 
 .actionOption {
+  min-height: 46px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   border: 1px solid #e5e0d7;
   border-radius: 14px;
   background: #fffefb;
-  padding: 11px 14px;
+  padding: 0 14px;
+}
+
+.actionOption.isCustom {
+  padding-right: 8px;
+}
+
+.actionOptionLabel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
   color: #171a20;
   font-size: 14px;
   cursor: pointer;
 }
 
-.actionOption input {
+.actionOptionLabel input {
   width: 16px;
   height: 16px;
+  flex: none;
   margin: 0;
+  padding: 0;
+  box-shadow: none;
   accent-color: #171a20;
+}
+
+.addActionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.addActionRow input {
+  flex: 1;
+  min-width: 0;
+}
+
+.addActionButton {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  font-size: 20px;
+}
+
+.addActionButton:disabled {
+  border-color: #e5e0d7;
+  background: #f7f6f2;
+  color: #a19c92;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 /* Persistent processing widget */

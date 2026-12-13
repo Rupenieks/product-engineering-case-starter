@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { caseTypeOptions, priorityOptions } from "../caseOptions";
 import { recommendedActions, type CaseValues, type SuggestedAction } from "../mockData";
 
 const MOCK_GENERATE_DURATION_MS = 2000;
 const GENERATE_HINT = "Fill in the title, description, case type and priority first, so the recommendations have context.";
+
+type FormAction = SuggestedAction & {
+  custom?: boolean;
+};
 
 type CaseFormProps = {
   initialValues: Omit<CaseValues, "actions">;
@@ -16,23 +20,54 @@ export function CaseForm({ initialValues, suggestedActions, onCreate }: CaseForm
   const [description, setDescription] = useState(initialValues.description);
   const [caseType, setCaseType] = useState(initialValues.caseType);
   const [priority, setPriority] = useState(initialValues.priority);
-  const [actions, setActions] = useState(suggestedActions);
+  const [actions, setActions] = useState<FormAction[]>(suggestedActions);
   const [selectedActions, setSelectedActions] = useState(suggestedActions.map((action) => action.id));
+  const [newAction, setNewAction] = useState("");
   const [generating, setGenerating] = useState(false);
   const generateTimer = useRef<number | undefined>(undefined);
+  const customActionCount = useRef(0);
 
   useEffect(() => () => window.clearTimeout(generateTimer.current), []);
 
   const canCreate = title.trim() !== "" && description.trim() !== "" && caseType !== "" && priority !== "";
+  const hasRecommendedActions = actions.some((action) => !action.custom);
+  const newActionLabel = newAction.trim();
 
   // Mock of generating recommended actions from the entered case details.
   function generateActions() {
     setGenerating(true);
     generateTimer.current = window.setTimeout(() => {
-      setActions(recommendedActions);
-      setSelectedActions(recommendedActions.map((action) => action.id));
+      setActions((current) => [...recommendedActions, ...current.filter((action) => action.custom)]);
+      setSelectedActions((current) => [...recommendedActions.map((action) => action.id), ...current]);
       setGenerating(false);
     }, MOCK_GENERATE_DURATION_MS);
+  }
+
+  function addCustomAction() {
+    if (newActionLabel === "") {
+      return;
+    }
+
+    const exists = actions.some((action) => action.label.toLowerCase() === newActionLabel.toLowerCase());
+    if (!exists) {
+      customActionCount.current += 1;
+      const id = `custom-${customActionCount.current}`;
+      setActions((current) => [...current, { id, label: newActionLabel, custom: true }]);
+      setSelectedActions((current) => [...current, id]);
+    }
+    setNewAction("");
+  }
+
+  function handleNewActionKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addCustomAction();
+    }
+  }
+
+  function removeAction(id: string) {
+    setActions((current) => current.filter((action) => action.id !== id));
+    setSelectedActions((current) => current.filter((actionId) => actionId !== id));
   }
 
   function toggleAction(id: string, checked: boolean) {
@@ -100,7 +135,7 @@ export function CaseForm({ initialValues, suggestedActions, onCreate }: CaseForm
           </select>
         </label>
 
-        {actions.length === 0 && (
+        {!hasRecommendedActions && (
           <span
             className={canCreate ? "generateWrapper" : "generateWrapper hasTooltip"}
             data-tooltip={canCreate ? undefined : GENERATE_HINT}
@@ -131,11 +166,11 @@ export function CaseForm({ initialValues, suggestedActions, onCreate }: CaseForm
           </div>
         )}
 
-        {actions.length > 0 && (
-          <fieldset className="field actionsField">
-            <legend className="fieldLabel">Recommended actions</legend>
-            {actions.map((action) => (
-              <label key={action.id} className="actionOption">
+        <fieldset className="field actionsField">
+          <legend className="fieldLabel">Actions</legend>
+          {actions.map((action) => (
+            <div key={action.id} className={action.custom ? "actionOption isCustom" : "actionOption"}>
+              <label className="actionOptionLabel">
                 <input
                   type="checkbox"
                   name="actions"
@@ -145,9 +180,39 @@ export function CaseForm({ initialValues, suggestedActions, onCreate }: CaseForm
                 />
                 {action.label}
               </label>
-            ))}
-          </fieldset>
-        )}
+              {action.custom && (
+                <button
+                  className="rowIconButton"
+                  type="button"
+                  onClick={() => removeAction(action.id)}
+                  aria-label={`Remove action: ${action.label}`}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          ))}
+
+          <div className="addActionRow">
+            <input
+              type="text"
+              value={newAction}
+              placeholder="Add your own action"
+              aria-label="New action"
+              onChange={(event) => setNewAction(event.target.value)}
+              onKeyDown={handleNewActionKeyDown}
+            />
+            <button
+              className="iconButton addActionButton"
+              type="button"
+              onClick={addCustomAction}
+              disabled={newActionLabel === ""}
+              aria-label="Add action"
+            >
+              ＋
+            </button>
+          </div>
+        </fieldset>
       </div>
 
       <div className="caseFormFooter">
