@@ -23,23 +23,39 @@ export function CreateCasePanel({ open, reservation, onClose }: CreateCasePanelP
         </button>
       </div>
 
-      <div className="placeholderBlock">
-        <strong>Your task starts here.</strong>
-        <p>
-          Build the case creation interaction for {reservation.guestName}. Use the existing reservation context,
-          prefill what should be prefilled, and show the loading and success states.
-        </p>
-      </div>
+      <form className="caseForm">
+        <label className="field">
+          <span className="fieldLabel">Title</span>
+          <input type="text" name="title" />
+        </label>
 
-      <div className="todoList">
-        <p className="todoTitle">Suggested first slice</p>
-        <ul>
-          <li>Title and description with useful defaults</li>
-          <li>Case type and priority suggestion</li>
-          <li>Clear loading state while actions are generated</li>
-          <li>Success state after creation</li>
-        </ul>
-      </div>
+        <label className="field">
+          <span className="fieldLabel">Description</span>
+          <textarea name="description" rows={4} />
+        </label>
+
+        <label className="field">
+          <span className="fieldLabel">Case type</span>
+          <select name="caseType">
+            <option value="access">Access</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="cleaning">Cleaning</option>
+            <option value="guest_complaint">Guest complaint</option>
+            <option value="payment">Payment</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+
+        <label className="field">
+          <span className="fieldLabel">Priority</span>
+          <select name="priority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </label>
+      </form>
     </aside>
   );
 }
