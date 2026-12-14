@@ -90,3 +90,5 @@ This is a very broad question so I will keep it high level
 - client: auth layer, caching layer, some libraries for styling and components i.e tailwind + shadcn. Either polling / websockets for updating state on async jobs (case processing). User tracking tooling / feature flagging for new feature rollout.
 - system: full backend system with an authentication layer, authorization, a database (relational). Integration with an LLM, a worker queue service / library depending. In general we want our endpoints secure, a reliable way for the client to find out when a job is done and get that data, CRUD endpoints for interacting with data. Use schemas for data models, payload parsing / Typescript inferrence. Observability / traceability tooling.
 - CI / CD pipelines with testing suites, mostly unit tests, but also end to end testing.
+
+Miro Link for system design: https://miro.com/app/board/uXjVGt4HWT4=/?share_link_id=94601292287
